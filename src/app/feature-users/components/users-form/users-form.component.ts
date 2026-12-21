@@ -54,10 +54,22 @@ export class UsersFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.onAddUser();
+    this.addUserForm();
   }
 
   onAddUser(): void {
+    if (this.isSubmitting() || this.usersForm.length >= this.maxUsersNumber) {
+      return;
+    }
+
+    this.addUserForm();
+  }
+
+  private isSubmitting(): boolean {
+    return this.showCancelButton();
+  }
+
+  private addUserForm(): void {
     const userForm = this.fb.group<IUserForm>(
       {
         country: this.fb.control('', {
@@ -80,6 +92,10 @@ export class UsersFormComponent implements OnInit {
   }
 
   onRemoveUser(index: number): void {
+    if (this.isSubmitting() || this.usersForm.length <= 1) {
+      return;
+    }
+
     this.usersForm.removeAt(index);
   }
 
@@ -141,7 +157,7 @@ export class UsersFormComponent implements OnInit {
 
   private resetForm(): void {
     this.usersForm.clear();
-    this.onAddUser();
+    this.addUserForm();
     this.usersForm.reset();
   }
 }
