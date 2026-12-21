@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import type { InputSignal } from '@angular/core';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { FormGroup } from '@angular/forms';
@@ -20,4 +21,5 @@ export class UserCardComponent {
   readonly form: InputSignal<FormGroup<IUserForm>> = input.required();
 
   protected readonly countries: readonly Country[] = COUNTRIES;
+  protected readonly maxBirthday: string = formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
 }

@@ -26,6 +26,13 @@
 
   <div class="mb-4">
     <label for="birthday" class="form-label required">Birthday</label>
-    <input [appInputValidation]="'Birthday'" class="form-control" formControlName="birthday" id="birthday" type="date" />
+    <input
+      [appInputValidation]="'Birthday'"
+      [max]="maxBirthday"
+      class="form-control"
+      formControlName="birthday"
+      id="birthday"
+      type="date"
+    />
   </div>
 </div>
