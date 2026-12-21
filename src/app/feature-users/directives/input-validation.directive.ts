@@ -6,14 +6,14 @@ import {
     HostBinding,
     HostListener,
     ChangeDetectorRef,
+    DestroyRef,
     input
 } from '@angular/core';
 import type { InputSignal } from '@angular/core';
 import { NgControl } from '@angular/forms';
 import { combineLatest } from 'rxjs';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-@UntilDestroy()
 @Directive({
     selector: '[appInputValidation]',
     standalone: true
@@ -44,7 +44,8 @@ export class InputValidationDirective implements OnInit {
         private cdr: ChangeDetectorRef,
         private formControl: NgControl,
         private renderer: Renderer2,
-        private el: ElementRef
+        private el: ElementRef,
+        private destroyRef: DestroyRef
     ) {}
 
     ngOnInit(): void {
@@ -52,7 +53,7 @@ export class InputValidationDirective implements OnInit {
 
         if (control) {
             combineLatest([control.statusChanges, control.valueChanges])
-                .pipe(untilDestroyed(this))
+                .pipe(takeUntilDestroyed(this.destroyRef))
                 .subscribe(() => {
                     this.syncValidation();
                 });
