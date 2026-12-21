@@ -1,9 +1,10 @@
-import type { InputSignal, Signal } from '@angular/core';
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import type { InputSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 
-import { Country } from '../../../shared/enum/country';
+import type { Country } from '../../../shared/enum/country';
+import { COUNTRIES } from '../../../shared/enum/country';
 import { InputValidationDirective } from '../../directives/input-validation.directive';
 import type { IUserForm } from '../../models/user.model';
 
@@ -18,5 +19,5 @@ import type { IUserForm } from '../../models/user.model';
 export class UserCardComponent {
   protected readonly form: InputSignal<FormGroup<IUserForm>> = input.required();
 
-  protected readonly countries: Signal<Country[]> = signal(Object.values(Country));
+  protected readonly countries: readonly Country[] = COUNTRIES;
 }

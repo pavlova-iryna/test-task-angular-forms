@@ -11,7 +11,7 @@
     />
 
     <datalist id="datalistOptions">
-      @for (country of countries(); track country) {
+      @for (country of countries; track country) {
         <option [value]="country">
           {{ country }}
         </option>
