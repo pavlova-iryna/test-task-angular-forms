@@ -1,5 +1,5 @@
-import type { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
 
 import type { ICheckUserResponseData, ISubmitFormResponseData } from '../../shared/models/responses.model';
@@ -9,7 +9,7 @@ import type { IUser } from '../models/user.model';
   providedIn: 'root',
 })
 export class UserService {
-  constructor(private readonly http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   addUsers$(users: IUser[]): Observable<ISubmitFormResponseData> {
     return this.http.post<ISubmitFormResponseData>('/api/submitForm', { users });

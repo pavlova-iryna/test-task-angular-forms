@@ -1,17 +1,17 @@
 import { DatePipe, JsonPipe } from '@angular/common';
-import type { DestroyRef, OnInit, Signal, WritableSignal } from '@angular/core';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import type { OnInit, Signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import type { AsyncValidatorFn, FormArray, FormGroup, NonNullableFormBuilder } from '@angular/forms';
-import { ReactiveFormsModule, Validators } from '@angular/forms';
+import type { AsyncValidatorFn, FormArray, FormGroup } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { Subscription } from 'rxjs';
 import { combineLatest, filter, map, switchMap, tap, timer } from 'rxjs';
 
 import type { IUser, IUserForm } from '../../models/user.model';
-import type { UserService } from '../../services/user.service';
+import { UserService } from '../../services/user.service';
 import { createBirthdayValidator } from '../../validators/birthday.validator';
 import { createCountryValidator } from '../../validators/countries.validator';
-import type { UserExistsValidator } from '../../validators/user-exists.validator';
+import { UserExistsValidator } from '../../validators/user-exists.validator';
 import { UserCardComponent } from '../user-card/user-card.component';
 
 @Component({
@@ -23,6 +23,11 @@ import { UserCardComponent } from '../user-card/user-card.component';
   imports: [JsonPipe, ReactiveFormsModule, UserCardComponent, DatePipe],
 })
 export class UsersFormComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly userExistsValidator = inject(UserExistsValidator);
+  private readonly userApiService = inject(UserService);
+
   protected readonly usersForm: FormArray<FormGroup<IUserForm>> = this.fb.array<FormGroup<IUserForm>>([]);
   protected readonly maxUsersNumber: number = 10;
 
@@ -48,13 +53,6 @@ export class UsersFormComponent implements OnInit {
       initialValue: 0,
     },
   );
-
-  constructor(
-    private readonly destroyRef: DestroyRef,
-    private readonly fb: NonNullableFormBuilder,
-    private readonly userExistsValidator: UserExistsValidator,
-    private readonly userApiService: UserService,
-  ) {}
 
   ngOnInit(): void {
     this.addUserForm();

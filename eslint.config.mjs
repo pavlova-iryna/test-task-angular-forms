@@ -449,7 +449,7 @@ export default tsEslint.config(
           varsIgnorePattern: '^_',
         },
       ],
-      '@typescript-eslint/parameter-properties': 'warn',
+      '@typescript-eslint/parameter-properties': 'error',
       '@typescript-eslint/prefer-readonly': 'error',
       '@typescript-eslint/prefer-readonly-parameter-types': 'off',
 

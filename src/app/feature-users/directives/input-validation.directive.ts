@@ -1,7 +1,7 @@
-import type { ChangeDetectorRef, DestroyRef, ElementRef, InputSignal, OnInit, Renderer2 } from '@angular/core';
-import { Directive, HostBinding, HostListener, input } from '@angular/core';
+import type { InputSignal, OnInit } from '@angular/core';
+import { ChangeDetectorRef, DestroyRef, Directive, ElementRef, HostBinding, HostListener, inject, input, Renderer2 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { NgControl } from '@angular/forms';
+import { NgControl } from '@angular/forms';
 import { combineLatest } from 'rxjs';
 
 @Directive({
@@ -9,21 +9,19 @@ import { combineLatest } from 'rxjs';
   standalone: true,
 })
 export class InputValidationDirective implements OnInit {
-  protected readonly fieldName: InputSignal<string> = input.required({
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly formControl = inject(NgControl);
+  private readonly renderer = inject(Renderer2);
+  private readonly el = inject(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly fieldName: InputSignal<string> = input.required({
     alias: 'appInputValidation',
   });
 
   private isInvalid = false;
   private isValid = false;
   private readonly errorClassName = 'invalid-feedback';
-
-  constructor(
-    private readonly cdr: ChangeDetectorRef,
-    private readonly formControl: NgControl,
-    private readonly renderer: Renderer2,
-    private readonly el: ElementRef,
-    private readonly destroyRef: DestroyRef,
-  ) {}
 
   @HostBinding('class.is-invalid') protected get ngInvalid(): boolean {
     return this.isInvalid;

@@ -17,7 +17,7 @@ import type { IUserForm } from '../../models/user.model';
   imports: [ReactiveFormsModule, InputValidationDirective],
 })
 export class UserCardComponent {
-  protected readonly form: InputSignal<FormGroup<IUserForm>> = input.required();
+  readonly form: InputSignal<FormGroup<IUserForm>> = input.required();
 
   protected readonly countries: readonly Country[] = COUNTRIES;
 }
