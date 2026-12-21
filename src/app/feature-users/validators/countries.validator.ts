@@ -2,14 +2,12 @@ import type { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/fo
 
 import { COUNTRIES } from '../../shared/enum/country';
 
-export const createCountryValidator = (): ValidatorFn => {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const country = control.value;
+export const countryValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const country = control.value;
 
-    if (!country) {
-      return null;
-    }
+  if (!country) {
+    return null;
+  }
 
-    return COUNTRIES.includes(country) ? null : { invalidCountry: true };
-  };
+  return COUNTRIES.includes(country) ? null : { invalidCountry: true };
 };

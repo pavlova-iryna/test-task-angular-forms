@@ -9,8 +9,8 @@ import { combineLatest, filter, map, switchMap, tap, timer } from 'rxjs';
 
 import type { IUser, IUserForm } from '../../models/user.model';
 import { UserService } from '../../services/user.service';
-import { createBirthdayValidator } from '../../validators/birthday.validator';
-import { createCountryValidator } from '../../validators/countries.validator';
+import { birthdayValidator } from '../../validators/birthday.validator';
+import { countryValidator } from '../../validators/countries.validator';
 import { UserExistsValidator } from '../../validators/user-exists.validator';
 import { UserCardComponent } from '../user-card/user-card.component';
 
@@ -98,10 +98,10 @@ export class UsersFormComponent implements OnInit {
     const userForm = this.fb.group<IUserForm>(
       {
         birthday: this.fb.control('', {
-          validators: [Validators.required, createBirthdayValidator()],
+          validators: [Validators.required, birthdayValidator],
         }),
         country: this.fb.control('', {
-          validators: [Validators.required, createCountryValidator()],
+          validators: [Validators.required, countryValidator],
         }),
         username: this.fb.control('', {
           asyncValidators: [this.userValidator],
