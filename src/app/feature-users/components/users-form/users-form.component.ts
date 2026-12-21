@@ -17,6 +17,7 @@ import { UserExistsValidator } from '../../validators/user-exists.validator';
     selector: 'app-users-form',
     standalone: true,
     templateUrl: './users-form.component.html',
+    styleUrls: ['./users-form.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [JsonPipe, ReactiveFormsModule, UserCardComponent, DatePipe]
 })

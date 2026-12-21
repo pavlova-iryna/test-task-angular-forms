@@ -21,7 +21,12 @@
             <app-user-card [form]="userForm"></app-user-card>
 
             @if (count !== 1) {
-                <button class="btn btn-md position-absolute top-0 end-0 me-3" (click)="onRemoveUser(i)">
+                <button
+                    type="button"
+                    class="btn btn-md position-absolute top-0 end-0 me-3"
+                    [disabled]="showCancelButton()"
+                    (click)="onRemoveUser(i)"
+                >
                     <i class="bi bi-x-lg"></i>
                 </button>
             }
@@ -30,8 +35,8 @@
 
     @if (usersForm.controls.length < maxUsersNumber) {
         <div class="col col-sm-6 col-md-5 col-lg-4">
-            <div class="card justify-content-center d-flex h-100" style="border: dashed">
-                <button class="btn btn-lg" (click)="onAddUser()">
+            <div class="card add-user-card justify-content-center d-flex h-100">
+                <button type="button" class="btn btn-lg" [disabled]="showCancelButton()" (click)="onAddUser()">
                     <i class="bi bi-plus-circle-dotted fs-1"></i>
                 </button>
             </div>
