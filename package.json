@@ -7,7 +7,12 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "prettier:affected:fix": "npm run prettier:affected:changed && npm run prettier:affected:staged",
+    "prettier:affected:changed": "git diff --name-only --diff-filter=d -z | xargs -0 -r npx prettier --write --ignore-unknown",
+    "prettier:affected:staged": "git diff --name-only --cached --diff-filter=d -z | xargs -0 -r npx prettier --write --ignore-unknown",
+    "prettier:all": "npx prettier --check .",
+    "prettier:all:fix": "npx prettier --write ."
   },
   "private": true,
   "dependencies": {
@@ -33,7 +38,7 @@
     "@angular/localize": "18.2.13",
     "angular-eslint": "19.0.2",
     "eslint": "9.16.0",
-    "prettier": "3.4.2",
+    "prettier": "3.10.3",
     "typescript": "5.5.4",
     "typescript-eslint": "8.18.0"
   }

@@ -6,9 +6,9 @@ import { MockBackendInterceptor } from './app/shared/mock-backend/mock-backend.i
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 void bootstrapApplication(AppComponent, {
-    providers: [
-        importProvidersFrom(BrowserModule, NgbModule),
-        provideHttpClient(withInterceptorsFromDi()),
-        { provide: HTTP_INTERCEPTORS, useClass: MockBackendInterceptor, multi: true }
-    ]
+  providers: [
+    importProvidersFrom(BrowserModule, NgbModule),
+    provideHttpClient(withInterceptorsFromDi()),
+    { provide: HTTP_INTERCEPTORS, useClass: MockBackendInterceptor, multi: true },
+  ],
 });

@@ -5,37 +5,34 @@ import { ICheckUserResponseData, ISubmitFormResponseData } from '../models/respo
 
 @Injectable()
 export class MockBackendInterceptor implements HttpInterceptor {
-    intercept(
-        request: HttpRequest<unknown>,
-        next: HttpHandler
-    ): Observable<HttpResponse<ICheckUserResponseData | ISubmitFormResponseData>> {
-        if (request.url.endsWith('/api/checkUsername') && request.method === 'POST') {
-            return this.handleCheckUsername(request);
-        }
-
-        if (request.url.endsWith('/api/submitForm') && request.method === 'POST') {
-            return this.handleSubmitForm(request);
-        }
-
-        return of(new HttpResponse({ status: 404, body: { result: 'You are using the wrong endpoint' } }));
+  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpResponse<ICheckUserResponseData | ISubmitFormResponseData>> {
+    if (request.url.endsWith('/api/checkUsername') && request.method === 'POST') {
+      return this.handleCheckUsername(request);
     }
 
-    private handleCheckUsername(request: HttpRequest<any>): Observable<HttpResponse<ICheckUserResponseData>> {
-        const isAvailable = request.body.username.includes('new');
-        const response = new HttpResponse({ status: 200, body: { isAvailable } });
-
-        return of(response).pipe(
-            delay(500),
-            tap(() => console.log('checkUsername response:', { isAvailable }))
-        );
+    if (request.url.endsWith('/api/submitForm') && request.method === 'POST') {
+      return this.handleSubmitForm(request);
     }
 
-    private handleSubmitForm(request: HttpRequest<unknown>): Observable<HttpResponse<ISubmitFormResponseData>> {
-        const response = new HttpResponse({ status: 200, body: { result: 'nice job' } });
+    return of(new HttpResponse({ status: 404, body: { result: 'You are using the wrong endpoint' } }));
+  }
 
-        return of(response).pipe(
-            delay(500),
-            tap(() => console.log('submitForm response', request))
-        );
-    }
+  private handleCheckUsername(request: HttpRequest<any>): Observable<HttpResponse<ICheckUserResponseData>> {
+    const isAvailable = request.body.username.includes('new');
+    const response = new HttpResponse({ status: 200, body: { isAvailable } });
+
+    return of(response).pipe(
+      delay(500),
+      tap(() => console.log('checkUsername response:', { isAvailable })),
+    );
+  }
+
+  private handleSubmitForm(request: HttpRequest<unknown>): Observable<HttpResponse<ISubmitFormResponseData>> {
+    const response = new HttpResponse({ status: 200, body: { result: 'nice job' } });
+
+    return of(response).pipe(
+      delay(500),
+      tap(() => console.log('submitForm response', request)),
+    );
+  }
 }

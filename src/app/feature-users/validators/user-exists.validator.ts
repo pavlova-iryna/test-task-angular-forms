@@ -6,24 +6,24 @@ import { UserService } from '../services/user.service';
 import { ICheckUserResponseData } from '../../shared/models/responses.model';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserExistsValidator {
-    constructor(private userService: UserService) {}
+  constructor(private userService: UserService) {}
 
-    createValidator(): AsyncValidatorFn {
-        return (control: AbstractControl): Observable<ValidationErrors | null> => {
-            const username: string = control.value;
+  createValidator(): AsyncValidatorFn {
+    return (control: AbstractControl): Observable<ValidationErrors | null> => {
+      const username: string = control.value;
 
-            if (!username) {
-                return of({ invalidUser: true });
-            }
+      if (!username) {
+        return of({ invalidUser: true });
+      }
 
-            return this.userService.validateUsername(username).pipe(
-                map((response: ICheckUserResponseData) => {
-                    return response.isAvailable ? null : { userExists: true };
-                })
-            );
-        };
-    }
+      return this.userService.validateUsername(username).pipe(
+        map((response: ICheckUserResponseData) => {
+          return response.isAvailable ? null : { userExists: true };
+        }),
+      );
+    };
+  }
 }

@@ -8,15 +8,15 @@ import { Country } from '../../../shared/enum/country';
 import { InputValidationDirective } from '../../directives/input-validation.directive';
 
 @Component({
-    selector: 'app-user-card',
-    standalone: true,
-    templateUrl: './user-card.component.html',
-    styleUrls: ['./user-card.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ReactiveFormsModule, InputValidationDirective]
+  selector: 'app-user-card',
+  standalone: true,
+  templateUrl: './user-card.component.html',
+  styleUrls: ['./user-card.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, InputValidationDirective],
 })
 export class UserCardComponent {
-    form: InputSignal<FormGroup<IUserForm>> = input.required();
+  form: InputSignal<FormGroup<IUserForm>> = input.required();
 
-    countries: Signal<Country[]> = signal(Object.values(Country));
+  countries: Signal<Country[]> = signal(Object.values(Country));
 }

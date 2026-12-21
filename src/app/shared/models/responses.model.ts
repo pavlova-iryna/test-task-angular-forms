@@ -1,7 +1,7 @@
 export interface ICheckUserResponseData {
-    isAvailable: boolean;
+  isAvailable: boolean;
 }
 
 export interface ISubmitFormResponseData {
-    result: string;
+  result: string;
 }

@@ -14,134 +14,134 @@ import { createBirthdayValidator } from '../../validators/birthday.validator';
 import { UserExistsValidator } from '../../validators/user-exists.validator';
 
 @Component({
-    selector: 'app-users-form',
-    standalone: true,
-    templateUrl: './users-form.component.html',
-    styleUrls: ['./users-form.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [JsonPipe, ReactiveFormsModule, UserCardComponent, DatePipe]
+  selector: 'app-users-form',
+  standalone: true,
+  templateUrl: './users-form.component.html',
+  styleUrls: ['./users-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [JsonPipe, ReactiveFormsModule, UserCardComponent, DatePipe],
 })
 export class UsersFormComponent implements OnInit {
-    readonly usersForm: FormArray<FormGroup<IUserForm>> = this.fb.array<FormGroup<IUserForm>>([]);
-    readonly maxUsersNumber: number = 10;
+  readonly usersForm: FormArray<FormGroup<IUserForm>> = this.fb.array<FormGroup<IUserForm>>([]);
+  readonly maxUsersNumber: number = 10;
 
-    showCancelButton: WritableSignal<boolean> = signal(false);
-    untilSubmitTime: WritableSignal<number | undefined> = signal(undefined);
+  showCancelButton: WritableSignal<boolean> = signal(false);
+  untilSubmitTime: WritableSignal<number | undefined> = signal(undefined);
 
-    invalidForms: Signal<number> = toSignal(
-        combineLatest([this.usersForm.statusChanges, this.usersForm.valueChanges]).pipe(
-            map(() => {
-                return this.usersForm.controls.filter((control) => {
-                    return control.status == 'INVALID' || control.status === 'PENDING';
-                }).length;
-            })
-        ),
-        {
-            initialValue: 0
-        }
+  invalidForms: Signal<number> = toSignal(
+    combineLatest([this.usersForm.statusChanges, this.usersForm.valueChanges]).pipe(
+      map(() => {
+        return this.usersForm.controls.filter((control) => {
+          return control.status == 'INVALID' || control.status === 'PENDING';
+        }).length;
+      }),
+    ),
+    {
+      initialValue: 0,
+    },
+  );
+
+  private timerSubscription?: Subscription;
+
+  private readonly CANCEL_INTERVAL_SEC = 5;
+  private readonly userValidator: AsyncValidatorFn = this.userExistsValidator.createValidator();
+
+  constructor(
+    private destroyRef: DestroyRef,
+    private fb: NonNullableFormBuilder,
+    private userExistsValidator: UserExistsValidator,
+    private userApiService: UserService,
+  ) {}
+
+  ngOnInit(): void {
+    this.onAddUser();
+  }
+
+  onAddUser(): void {
+    const userForm = this.fb.group<IUserForm>(
+      {
+        country: this.fb.control('', {
+          validators: [Validators.required, createCountryValidator()],
+        }),
+        username: this.fb.control('', {
+          asyncValidators: [this.userValidator],
+          validators: [Validators.required],
+        }),
+        birthday: this.fb.control('', {
+          validators: [Validators.required, createBirthdayValidator()],
+        }),
+      },
+      {
+        updateOn: 'change',
+      },
     );
 
-    private timerSubscription?: Subscription;
+    this.usersForm.push(userForm);
+  }
 
-    private readonly CANCEL_INTERVAL_SEC = 5;
-    private readonly userValidator: AsyncValidatorFn = this.userExistsValidator.createValidator();
+  onRemoveUser(index: number): void {
+    this.usersForm.removeAt(index);
+  }
 
-    constructor(
-        private destroyRef: DestroyRef,
-        private fb: NonNullableFormBuilder,
-        private userExistsValidator: UserExistsValidator,
-        private userApiService: UserService
-    ) {}
-
-    ngOnInit(): void {
-        this.onAddUser();
+  onSubmit(): void {
+    // @see https://itnext.io/valid-and-invalid-in-angular-forms-61cfa3f2a0cd
+    if (!this.usersForm.valid) {
+      return;
     }
 
-    onAddUser(): void {
-        const userForm = this.fb.group<IUserForm>(
-            {
-                country: this.fb.control('', {
-                    validators: [Validators.required, createCountryValidator()]
-                }),
-                username: this.fb.control('', {
-                    asyncValidators: [this.userValidator],
-                    validators: [Validators.required]
-                }),
-                birthday: this.fb.control('', {
-                    validators: [Validators.required, createBirthdayValidator()]
-                })
-            },
-            {
-                updateOn: 'change'
-            }
-        );
+    this.usersForm.disable();
+    this.showCancelButton.set(true);
 
-        this.usersForm.push(userForm);
-    }
+    this.submit(this.usersForm.getRawValue());
+  }
 
-    onRemoveUser(index: number): void {
-        this.usersForm.removeAt(index);
-    }
+  onCancel(): void {
+    this.enableForm();
+  }
 
-    onSubmit(): void {
-        // @see https://itnext.io/valid-and-invalid-in-angular-forms-61cfa3f2a0cd
-        if (!this.usersForm.valid) {
-            return;
-        }
+  private submit(data: IUser[]): void {
+    this.timerSubscription = timer(this.CANCEL_INTERVAL_SEC, 1000)
+      .pipe(
+        tap((seconds) => {
+          const msLeft = (this.CANCEL_INTERVAL_SEC - seconds) * 1000;
 
-        this.usersForm.disable();
-        this.showCancelButton.set(true);
-
-        this.submit(this.usersForm.getRawValue());
-    }
-
-    onCancel(): void {
+          this.untilSubmitTime.set(msLeft);
+        }),
+        filter((seconds) => seconds === this.CANCEL_INTERVAL_SEC),
+        switchMap(() => this.userApiService.addUsers(data)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        /**
+         * NOTE: Make sure that redundant API requests are not triggered for removed form groups.
+         * Reset first, enable after
+         */
+        this.resetForm();
         this.enableForm();
+      });
+  }
+
+  private destroyTimer(): void {
+    if (!this.timerSubscription) {
+      return;
     }
 
-    private submit(data: IUser[]): void {
-        this.timerSubscription = timer(this.CANCEL_INTERVAL_SEC, 1000)
-            .pipe(
-                tap((seconds) => {
-                    const msLeft = (this.CANCEL_INTERVAL_SEC - seconds) * 1000;
+    this.timerSubscription.unsubscribe();
+    this.timerSubscription = undefined;
+  }
 
-                    this.untilSubmitTime.set(msLeft);
-                }),
-                filter((seconds) => seconds === this.CANCEL_INTERVAL_SEC),
-                switchMap(() => this.userApiService.addUsers(data)),
-                takeUntilDestroyed(this.destroyRef)
-            )
-            .subscribe(() => {
-                /**
-                 * NOTE: Make sure that redundant API requests are not triggered for removed form groups.
-                 * Reset first, enable after
-                 */
-                this.resetForm();
-                this.enableForm();
-            });
-    }
+  private enableForm(): void {
+    this.destroyTimer();
 
-    private destroyTimer(): void {
-        if (!this.timerSubscription) {
-            return;
-        }
+    this.untilSubmitTime.set(undefined);
+    this.showCancelButton.set(false);
 
-        this.timerSubscription.unsubscribe();
-        this.timerSubscription = undefined;
-    }
+    this.usersForm.enable();
+  }
 
-    private enableForm(): void {
-        this.destroyTimer();
-
-        this.untilSubmitTime.set(undefined);
-        this.showCancelButton.set(false);
-
-        this.usersForm.enable();
-    }
-
-    private resetForm(): void {
-        this.usersForm.clear();
-        this.onAddUser();
-        this.usersForm.reset();
-    }
+  private resetForm(): void {
+    this.usersForm.clear();
+    this.onAddUser();
+    this.usersForm.reset();
+  }
 }

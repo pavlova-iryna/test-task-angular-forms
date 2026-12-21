@@ -6,16 +6,16 @@ import { ICheckUserResponseData, ISubmitFormResponseData } from '../../shared/mo
 import type { IUser } from '../models/user.model';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserService {
-    constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {}
 
-    addUsers(users: IUser[]): Observable<ISubmitFormResponseData> {
-        return this.http.post<ISubmitFormResponseData>('/api/submitForm', { users });
-    }
+  addUsers(users: IUser[]): Observable<ISubmitFormResponseData> {
+    return this.http.post<ISubmitFormResponseData>('/api/submitForm', { users });
+  }
 
-    validateUsername(username: string): Observable<ICheckUserResponseData> {
-        return this.http.post<ICheckUserResponseData>('/api/checkUsername', { username: username.toLowerCase() });
-    }
+  validateUsername(username: string): Observable<ICheckUserResponseData> {
+    return this.http.post<ICheckUserResponseData>('/api/checkUsername', { username: username.toLowerCase() });
+  }
 }
