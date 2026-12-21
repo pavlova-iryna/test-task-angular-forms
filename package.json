@@ -1,13 +1,16 @@
 {
   "name": "test-task-angular",
-  "version": "1.1.0",
+  "engines": {
+    "node": "26"
+  },
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint",
+    "lint:all": "ng lint",
+    "lint:all:fix": "ng lint --quiet --fix",
     "prettier:affected:fix": "npm run prettier:affected:changed && npm run prettier:affected:staged",
     "prettier:affected:changed": "git diff --name-only --diff-filter=d -z | xargs -0 -r npx prettier --write --ignore-unknown",
     "prettier:affected:staged": "git diff --name-only --cached --diff-filter=d -z | xargs -0 -r npx prettier --write --ignore-unknown",
@@ -36,10 +39,18 @@
     "@angular/cli": "18.2.12",
     "@angular/compiler-cli": "18.2.13",
     "@angular/localize": "18.2.13",
+    "@eslint/js": "9.39.5",
     "angular-eslint": "19.0.2",
     "eslint": "9.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-import-x": "4.20.4",
+    "eslint-plugin-perfectionist": "5.14.0",
+    "eslint-plugin-rxjs-angular-x": "0.1.2",
+    "eslint-plugin-rxjs-x": "0.9.7",
+    "globals": "17.15.0",
     "prettier": "3.10.3",
     "typescript": "5.5.4",
-    "typescript-eslint": "8.18.0"
+    "typescript-eslint": "8.76.0"
   }
 }

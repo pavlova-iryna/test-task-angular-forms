@@ -16,13 +16,13 @@
 <div class="row mt-4">
   @for (userForm of usersForm.controls; track userForm; let i = $index; let count = $count) {
     <div class="col col-sm-6 col-md-5 col-lg-4 position-relative">
-      <app-user-card [form]="userForm"></app-user-card>
+      <app-user-card [form]="userForm" />
 
       @if (count !== 1) {
         <button
+          [disabled]="showCancelButton()"
           type="button"
           class="btn btn-md position-absolute top-0 end-0 me-3"
-          [disabled]="showCancelButton()"
           (click)="onRemoveUser(i)"
         >
           <i class="bi bi-x-lg"></i>
@@ -34,7 +34,7 @@
   @if (usersForm.controls.length < maxUsersNumber) {
     <div class="col col-sm-6 col-md-5 col-lg-4">
       <div class="card add-user-card justify-content-center d-flex h-100">
-        <button type="button" class="btn btn-lg" [disabled]="showCancelButton()" (click)="onAddUser()">
+        <button [disabled]="showCancelButton()" type="button" class="btn btn-lg" (click)="onAddUser()">
           <i class="bi bi-plus-circle-dotted fs-1"></i>
         </button>
       </div>

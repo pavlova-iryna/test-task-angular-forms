@@ -1,42 +1,37 @@
-import { Directive, ElementRef, Renderer2, OnInit, HostBinding, HostListener, ChangeDetectorRef, DestroyRef, input } from '@angular/core';
-import type { InputSignal } from '@angular/core';
-import { NgControl } from '@angular/forms';
-import { combineLatest } from 'rxjs';
+import type { ChangeDetectorRef, DestroyRef, ElementRef, InputSignal, OnInit, Renderer2 } from '@angular/core';
+import { Directive, HostBinding, HostListener, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { NgControl } from '@angular/forms';
+import { combineLatest } from 'rxjs';
 
 @Directive({
   selector: '[appInputValidation]',
   standalone: true,
 })
 export class InputValidationDirective implements OnInit {
-  @HostBinding('class.is-invalid') get ngInvalid(): boolean {
-    return this.isInvalid;
-  }
-
-  @HostBinding('class.is-valid') get ngValid(): boolean {
-    return this.isValid;
-  }
-
-  @HostListener('blur') onBlur(): void {
-    this.syncValidation();
-  }
-
-  fieldName: InputSignal<string> = input.required({
+  protected readonly fieldName: InputSignal<string> = input.required({
     alias: 'appInputValidation',
   });
 
   private isInvalid = false;
   private isValid = false;
-
   private readonly errorClassName = 'invalid-feedback';
 
   constructor(
-    private cdr: ChangeDetectorRef,
-    private formControl: NgControl,
-    private renderer: Renderer2,
-    private el: ElementRef,
-    private destroyRef: DestroyRef,
+    private readonly cdr: ChangeDetectorRef,
+    private readonly formControl: NgControl,
+    private readonly renderer: Renderer2,
+    private readonly el: ElementRef,
+    private readonly destroyRef: DestroyRef,
   ) {}
+
+  @HostBinding('class.is-invalid') protected get ngInvalid(): boolean {
+    return this.isInvalid;
+  }
+
+  @HostBinding('class.is-valid') protected get ngValid(): boolean {
+    return this.isValid;
+  }
 
   ngOnInit(): void {
     const control = this.formControl.control;
@@ -48,6 +43,10 @@ export class InputValidationDirective implements OnInit {
           this.syncValidation();
         });
     }
+  }
+
+  @HostListener('blur') protected onBlur(): void {
+    this.syncValidation();
   }
 
   private syncValidation(): void {

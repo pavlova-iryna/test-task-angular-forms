@@ -1,6 +1,6 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import type { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-const isFutureDate = (date: Date) => {
+const isFutureDate = (date: Date): boolean => {
   return date.setHours(0, 0, 0, 0) > new Date().setHours(0, 0, 0, 0);
 };
 

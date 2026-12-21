@@ -1,34 +1,42 @@
 import { DatePipe, JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, signal } from '@angular/core';
-import type { WritableSignal, Signal } from '@angular/core';
-import { AsyncValidatorFn, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import type { FormArray, FormGroup } from '@angular/forms';
+import type { DestroyRef, OnInit, Signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { combineLatest, filter, map, Subscription, switchMap, tap, timer } from 'rxjs';
+import type { AsyncValidatorFn, FormArray, FormGroup, NonNullableFormBuilder } from '@angular/forms';
+import { ReactiveFormsModule, Validators } from '@angular/forms';
+import type { Subscription } from 'rxjs';
+import { combineLatest, filter, map, switchMap, tap, timer } from 'rxjs';
 
-import { UserCardComponent } from '../user-card/user-card.component';
 import type { IUser, IUserForm } from '../../models/user.model';
-import { UserService } from '../../services/user.service';
-import { createCountryValidator } from '../../validators/countries.validator';
+import type { UserService } from '../../services/user.service';
 import { createBirthdayValidator } from '../../validators/birthday.validator';
-import { UserExistsValidator } from '../../validators/user-exists.validator';
+import { createCountryValidator } from '../../validators/countries.validator';
+import type { UserExistsValidator } from '../../validators/user-exists.validator';
+import { UserCardComponent } from '../user-card/user-card.component';
 
 @Component({
   selector: 'app-users-form',
   standalone: true,
   templateUrl: './users-form.component.html',
-  styleUrls: ['./users-form.component.scss'],
+  styleUrl: './users-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [JsonPipe, ReactiveFormsModule, UserCardComponent, DatePipe],
 })
 export class UsersFormComponent implements OnInit {
-  readonly usersForm: FormArray<FormGroup<IUserForm>> = this.fb.array<FormGroup<IUserForm>>([]);
-  readonly maxUsersNumber: number = 10;
+  protected readonly usersForm: FormArray<FormGroup<IUserForm>> = this.fb.array<FormGroup<IUserForm>>([]);
+  protected readonly maxUsersNumber: number = 10;
 
-  showCancelButton: WritableSignal<boolean> = signal(false);
-  untilSubmitTime: WritableSignal<number | undefined> = signal(undefined);
+  private timerSubscription?: Subscription;
+  private readonly CANCEL_INTERVAL_SEC = 5;
+  private readonly MS_IN_SECOND = 1000;
 
-  invalidForms: Signal<number> = toSignal(
+  private readonly userValidator: AsyncValidatorFn = this.userExistsValidator.createValidator();
+
+  protected readonly showCancelButton: WritableSignal<boolean> = signal(false);
+
+  protected readonly untilSubmitTime: WritableSignal<number | undefined> = signal(undefined);
+
+  protected readonly invalidForms: Signal<number> = toSignal(
     combineLatest([this.usersForm.statusChanges, this.usersForm.valueChanges]).pipe(
       map(() => {
         return this.usersForm.controls.filter((control) => {
@@ -41,23 +49,18 @@ export class UsersFormComponent implements OnInit {
     },
   );
 
-  private timerSubscription?: Subscription;
-
-  private readonly CANCEL_INTERVAL_SEC = 5;
-  private readonly userValidator: AsyncValidatorFn = this.userExistsValidator.createValidator();
-
   constructor(
-    private destroyRef: DestroyRef,
-    private fb: NonNullableFormBuilder,
-    private userExistsValidator: UserExistsValidator,
-    private userApiService: UserService,
+    private readonly destroyRef: DestroyRef,
+    private readonly fb: NonNullableFormBuilder,
+    private readonly userExistsValidator: UserExistsValidator,
+    private readonly userApiService: UserService,
   ) {}
 
   ngOnInit(): void {
     this.addUserForm();
   }
 
-  onAddUser(): void {
+  protected onAddUser(): void {
     if (this.isSubmitting() || this.usersForm.length >= this.maxUsersNumber) {
       return;
     }
@@ -65,33 +68,7 @@ export class UsersFormComponent implements OnInit {
     this.addUserForm();
   }
 
-  private isSubmitting(): boolean {
-    return this.showCancelButton();
-  }
-
-  private addUserForm(): void {
-    const userForm = this.fb.group<IUserForm>(
-      {
-        country: this.fb.control('', {
-          validators: [Validators.required, createCountryValidator()],
-        }),
-        username: this.fb.control('', {
-          asyncValidators: [this.userValidator],
-          validators: [Validators.required],
-        }),
-        birthday: this.fb.control('', {
-          validators: [Validators.required, createBirthdayValidator()],
-        }),
-      },
-      {
-        updateOn: 'change',
-      },
-    );
-
-    this.usersForm.push(userForm);
-  }
-
-  onRemoveUser(index: number): void {
+  protected onRemoveUser(index: number): void {
     if (this.isSubmitting() || this.usersForm.length <= 1) {
       return;
     }
@@ -99,7 +76,7 @@ export class UsersFormComponent implements OnInit {
     this.usersForm.removeAt(index);
   }
 
-  onSubmit(): void {
+  protected onSubmit(): void {
     // @see https://itnext.io/valid-and-invalid-in-angular-forms-61cfa3f2a0cd
     if (!this.usersForm.valid) {
       return;
@@ -111,20 +88,46 @@ export class UsersFormComponent implements OnInit {
     this.submit(this.usersForm.getRawValue());
   }
 
-  onCancel(): void {
+  protected onCancel(): void {
     this.enableForm();
   }
 
+  private isSubmitting(): boolean {
+    return this.showCancelButton();
+  }
+
+  private addUserForm(): void {
+    const userForm = this.fb.group<IUserForm>(
+      {
+        birthday: this.fb.control('', {
+          validators: [Validators.required, createBirthdayValidator()],
+        }),
+        country: this.fb.control('', {
+          validators: [Validators.required, createCountryValidator()],
+        }),
+        username: this.fb.control('', {
+          asyncValidators: [this.userValidator],
+          validators: [Validators.required],
+        }),
+      },
+      {
+        updateOn: 'change',
+      },
+    );
+
+    this.usersForm.push(userForm);
+  }
+
   private submit(data: IUser[]): void {
-    this.timerSubscription = timer(this.CANCEL_INTERVAL_SEC, 1000)
+    this.timerSubscription = timer(this.CANCEL_INTERVAL_SEC, this.MS_IN_SECOND)
       .pipe(
         tap((seconds) => {
-          const msLeft = (this.CANCEL_INTERVAL_SEC - seconds) * 1000;
+          const msLeft = (this.CANCEL_INTERVAL_SEC - seconds) * this.MS_IN_SECOND;
 
           this.untilSubmitTime.set(msLeft);
         }),
         filter((seconds) => seconds === this.CANCEL_INTERVAL_SEC),
-        switchMap(() => this.userApiService.addUsers(data)),
+        switchMap(() => this.userApiService.addUsers$(data)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
