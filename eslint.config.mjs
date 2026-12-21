@@ -190,23 +190,10 @@ const globalJSRules = {
     'error',
     {
       alphabet,
-      customGroups: [
-        {
-          elementNamePattern: ['^@e2e/.', '^@lib/.', '^@shared/.', '^apps/.', '^libs/.'],
-          groupName: 'type-internal-dependencies',
-          modifiers: ['type'],
-        },
-        {
-          elementNamePattern: ['^@e2e/.', '^@lib/.', '^@shared/.', '^apps/.', '^libs/.'],
-          groupName: 'internal-dependencies',
-          modifiers: ['value'],
-        },
-      ],
       environment: 'node',
       fallbackSort: { order: 'asc', type: 'subgroup-order' },
       groups: [
         ['type-import', 'value-builtin', 'value-external', 'ts-equals-import', 'unknown'],
-        ['type-internal-dependencies', 'internal-dependencies'],
         ['type-internal', 'value-internal'],
         ['type-parent', 'value-parent'],
         ['type-sibling', 'value-sibling', 'type-index', 'value-index'],
